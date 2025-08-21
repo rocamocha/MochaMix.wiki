@@ -3,6 +3,8 @@
 ## Songpack & Event System
 The main *event* (pun totally intended) of Reactive Music's original functionality - songpacks and events allow for an easy way to add dynamically changing & customizable music to minecraft through a specialized resourcepack format.
 
+If you are new to modding and want to create a RM plugin [[click here|Beginner's Guide to Plugin Development]].
+
 ### Now expandable!
 Developers are now able to create and manage custom events that songpack creators can include in their project. This makes it possible for mods to include compatibility with Reactive Music themselves.
 
