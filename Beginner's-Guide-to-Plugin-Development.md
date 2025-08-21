@@ -56,7 +56,7 @@ To keep it simple, if you're using VSCode - let's just close VSCode from here an
 ## Developing your plugin
 If you've made it to this point - congratulations! You're almost officially a Minecraft modder 😎 Take a look at some other plugins for examples on how to structure your codebase, and different features you can add or expand on. This is where it gets really complicated - so at this point you're past being a beginner if you can make it to the next step - Good luck, and have fun 💃
 
-Make sure to read [[Using the API]] to get an idea of how Reactive Music's systems work and what you need to do to have Reactive Music import your plugin.
+Make sure to read [[this overview|Overview of the API]] to get an idea of how Reactive Music's systems work and what you need to do to have Reactive Music import your plugin.
 
 ## Building your plugin
 Assuming you've done everything right, and your plugin's code is valid - go into the terminal portion of your IDE and use the command `gradlew build`
