@@ -1,5 +1,3 @@
-___This reference document is a work in progress!___<br>
-___This reference document is a work in progress!___<br>
 ___This reference document is a work in progress!___
 
 <br>
@@ -30,15 +28,15 @@ A static, utility-style API for Reactive Music. It exposes global state (current
     `play()`
     `stop()`
   * ### Source Controls:
-    #### `setSong(String songId)`
-      Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
+    * `setSong(String songId)`<br>
+       Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
     
     ---
-    #### `setFile(String fileId)`
+    * `setFile(String fileId)`<br>
       Source setter that does not auto-append `"music/"` to the start. Useful for plugin developers who want to accept separate assets that are not music still within the songpack files.
 
     ---
-    #### `setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)`
+    * `setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)`<br>
       Advanced custom source - only use if you know what you are doing.
 * ## `ReactivePlayerManager`
 * ## `ReactivePlayerOptions`
@@ -67,7 +65,7 @@ Access configuration settings for the mod, which are set by the player via the U
 
 ## `.EventSys`
 Access values set by the core logic of the __Event System__.
-## Methods
+### Methods
 * `static RuntimeEntry currentEntry()`
 * `static String currentSong()`
 * `static List<String> recentSongs()`
