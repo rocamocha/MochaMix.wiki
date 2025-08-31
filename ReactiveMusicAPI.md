@@ -24,10 +24,10 @@ A static, utility-style API for Reactive Music. It exposes global state (current
   * `boolean fallbackAllowed()` - returns the value of `fallbackAllowed` for the entry.
   * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.
 * ## `ReactivePlayer`
-  * ### Playback Controls:
+  * ### Playback Controls
     `play()`
     `stop()`
-  * ### Source Controls:
+  * ### Source Controls
     * `setSong(String songId)`<br>
        Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
     
