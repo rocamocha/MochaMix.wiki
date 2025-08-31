@@ -27,12 +27,19 @@ A static, utility-style API for Reactive Music. It exposes global state (current
   * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.
 * ## `ReactivePlayer`
   * ### Playback Controls:
-    * `play()`
-    * `stop()`
+    `play()`
+    `stop()`
   * ### Source Controls:
-    * #### `setSong(String songId)` - will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
-    * #### `setFile(String fileId)` - source setter that does not auto-append `"music/"` to the start. Useful for plugin developers who want to accept separate assets that are not music still within the songpack files.
-    * #### `setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)` - advanced custom source - only use if you know what you are doing.
+    #### `setSong(String songId)`
+      Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
+    
+    ---
+    #### `setFile(String fileId)`
+      Source setter that does not auto-append `"music/"` to the start. Useful for plugin developers who want to accept separate assets that are not music still within the songpack files.
+
+    ---
+    #### `setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)`
+      Advanced custom source - only use if you know what you are doing.
 * ## `ReactivePlayerManager`
 * ## `ReactivePlayerOptions`
 
@@ -61,18 +68,18 @@ Access configuration settings for the mod, which are set by the player via the U
 ## `.EventSys`
 Access values set by the core logic of the __Event System__.
 ## Methods
-* #### `static RuntimeEntry currentEntry()`
-* #### `static String currentSong()`
-* #### `static List<String> recentSongs()`
-* #### `static List<RuntimeEntry> validEntries()`
-* #### `static List<RuntimeEntry> loadedEntries()`
-* #### `static List<RuntimeEntry> previousValidEntries()`
+* `static RuntimeEntry currentEntry()`
+* `static String currentSong()`
+* `static List<String> recentSongs()`
+* `static List<RuntimeEntry> validEntries()`
+* `static List<RuntimeEntry> loadedEntries()`
+* `static List<RuntimeEntry> previousValidEntries()`
 
 ## `.Songpack`
 Access data of imported songpacks.
 ### Methods
-* #### `static SongpackZip getCurrent()`
-* #### `static List<SongpackZip> getAvailable()`
+* `static SongpackZip getCurrent()`
+* `static List<SongpackZip> getAvailable()`
 
 
 <br>
