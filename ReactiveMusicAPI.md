@@ -42,7 +42,7 @@ _This class is `final` with a private constructor — it’s not intended to be 
 * ## `RuntimeEntry`
 
   * `List<String> getSongs()` - returns the list of the entry's songs.
-  * `boolean fallbackAllowed()` - returns the value of `fallbackAllowed` for the entry.
+  * `boolean fallbackAllowed()` - returns the value of `allowFallback` for the entry.
   * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.  
 <!--  -->
 
