@@ -17,29 +17,130 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 # __Key accessible type views__
 
 * ## `SongpackZip`
+
+  * `Path getPath()`
+  * `String getErrorString()` - for custom parsing and logging.
+  ---
+  * `List<RuntimeEntry> getEntries()`<br>
+  Meant to be used with `ReactiveMusicAPI.Songpack.getAvailable()` for plugins that will utilize the songpack config for asset selection.
+<!--  -->
+
+
+
 * ## `SongpackEvent`
 
+  * `SongpackEvent get(String id)`
+  * `SongpackEvent register(String id)`
+  * `SongpackEvent[] values()`
+  ---
+  * `Map<String, ? extends SongpackEvent> getMap()`<br>
+    Returns the songpack event map for the client. This is already passed in `gameTick()` of the final plugin class loaded by the service loader, so you shouldn't need this unless you're doing something that cannot be handled there.
+<!--  -->
+
+
+
 * ## `RuntimeEntry`
+
   * `List<String> getSongs()` - returns the list of the entry's songs.
   * `boolean fallbackAllowed()` - returns the value of `fallbackAllowed` for the entry.
-  * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.
-* ## `ReactivePlayer`
-  * ### Playback Controls
-    `play()`
-    `stop()`
-  * ### Source Controls
-    * `setSong(String songId)`<br>
-       Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
-    
-    ---
-    * `setFile(String fileId)`<br>
-      Source setter that does not auto-append `"music/"` to the start. Useful for plugin developers who want to accept separate assets that are not music still within the songpack files.
+  * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.  
+<!--  -->
 
+
+
+* ## `ReactivePlayer`
+
+  * ### Playback Controls
+    * `void play()` - make sure to set the source before calling.
+    * `void stop()`
+
+  * ### Source Controls
+    * `void setSong(String songId)`<br>
+       Will resolve to a file in the `music` directory of the songpack. Accepts strings with or without `"music/"` and appends it to the start if not already included.
     ---
-    * `setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)`<br>
+    * `void setFile(String fileId)`<br>
+      Source setter that does not auto-append `"music/"` to the start. Useful for plugin developers who want to accept separate assets that are not music still within the songpack files.
+    ---
+    * `void setStream(java.util.function.Supplier<java.io.InputStream> streamSupplier)`<br>
       Advanced custom source - only use if you know what you are doing.
+
+  * ### Gain Controls
+    * `void fade(float target, int tickDuration)`<br>
+      Sets the fade target and duration values. Fading is handled by the Player Manager each tick.
+    ---
+    * `void setMute(boolean v)`
+    ---
+    > ⚠️ The following gain controls will probably be deprecated in favor of a more general structure of gain stage suppliers so that you won't have to share these values with other developers / core logic. If you use them, be prepared for it to break in a future update.
+    * `void setGainPercent(float p)`
+    * `void setDuckPercent(float p)`
+    * `void setFadePercent(float p)`
+
+  * ### Player Groups
+    * `void setGroup(String group)`
+    * `String getGroup()`
+
+  * ### Value Queries
+    * `boolean isPlaying()`
+    * `boolean isIdle()` - also checks if the player is queued to play.
+    ---
+    * `boolean isFadingOut()`<br>
+      Returns `true` when the fade target is 0 and the gain stage used internally for fading is `> 0`.
+    ---
+    * `boolean stopOnFadeOut()`<br>
+      Returns whether the manager will call `.stop()` once the fade percent has reached the target of `0`.
+    --- 
+    * `boolean resetOnFadeOut()`<br>
+      Returns whether the manager will call `.reset()` once the fade percent has reached the target of `0`. 
+    ---
+    * `int getFadeDuration()`<br>
+      Returns the duration of the fade to target in ticks.
+    ---
+    * `float getRealGainDb()`
+
+  * ### Value Setters
+    > ⚠️ The following controls are also used internally on the built-in players, and will affect the flow of the core logic if called from there. Please try to use them *only* on players *you* create.
+    * `isFadingOut(boolean v)`
+    * `stopOnFadeOut(boolean v)`
+    * `resetOnFadeOut(boolean v)`
+<!--  -->
+
+
+
 * ## `ReactivePlayerManager`
+  > ⚠️ Unless you are doing something very complicated, you should not need to instance a *new* manager. Use the following controls from the main player manager.
+  * `ReactivePlayer create(String id, ReactivePlayerOptions opts)`
+  * `ReactivePlayer get(String id)`
+  * `Collection<ReactivePlayer> getAll()`
+  * `Collection<ReactivePlayer> getByGroup(String group)`
+  * `void setGroupDuck(String group, float percent)`
+  * `float getGroupDuck(String group)`
+  * `void closeAllForPlugin(String pluginNamespace)`
+  * `void closeAll()`
+  ---
+  > ⚠️ This will only be needed if you instance a new manager. Currently, it handles setting the gain stage for fading.
+  * `void tick()`
+<!--  -->
+
+
+  
 * ## `ReactivePlayerOptions`
+  * `ReactivePlayerOptions namespace(String ns)`
+  * `ReactivePlayerOptions group(String g)`
+  * `ReactivePlayerOptions loop(boolean v)`
+  * `ReactivePlayerOptions autostart(boolean v)`
+  * `ReactivePlayerOptions linkToMinecraftVolumes(boolean v)`
+  * `ReactivePlayerOptions quietWhenGamePaused(boolean v)`
+  * `ReactivePlayerOptions gainRefreshIntervalTicks(int ticks)`
+  ---
+  * ### Initial Setters
+    * `ReactivePlayerOptions gain(float pct)`
+    * `ReactivePlayerOptions duck(float pct)`
+    * `ReactivePlayerOptions fade(float pct)`
+
+<!--  -->
+
+
+
 
 <br>
 <br>
@@ -61,7 +162,7 @@ Accessible through dot chaining.
 ## `.ModConfig`
 Access configuration settings for the mod, which are set by the player via the UI provided by YetAnotherConfigLib.
 ### Methods
-* #### `static boolean debugModeEnabled()`
+* `static boolean debugModeEnabled()`
 
 ## `.EventSys`
 Access values set by the core logic of the __Event System__.
@@ -101,4 +202,68 @@ Returns the audio subsystem manager (backed by a singleton `RMPlayerManager`). U
 <br>
 
 
-<!-- # __Usage Examples__ -->
+# __Usage Examples__
+This is the built-in actions plugin. In `init()`, we register new events that can be declared in a songpack entry. During `gameTick()` we check if the player is doing something that would trigger the event, and if so we place a `boolean` into the value of the map under the event's key.
+
+```java
+package circuitlord.reactivemusic.plugins;
+
+import circuitlord.reactivemusic.api.*;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.HorseEntity;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.World;
+
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class ActionsPlugin implements SongpackEventPlugin {
+    @Override public String getId() { return "Actions (Built-In)"; }
+    Logger LOGGER = LoggerFactory.getLogger(getId());
+
+    private static SongpackEvent FISHING, MINECART, BOAT, HORSE, PIG;
+
+    @Override public void init() {
+        LOGGER.info("Initializing " + getId() + " songpack event plugin");
+
+        FISHING = SongpackEvent.register("FISHING");
+        MINECART = SongpackEvent.register("MINECART");
+        BOAT = SongpackEvent.register("BOAT");
+        HORSE = SongpackEvent.register("HORSE");
+        PIG = SongpackEvent.register("PIG");
+    }
+
+    @Override
+    public void gameTick(PlayerEntity player, World world, Map<SongpackEvent, Boolean> eventMap) {
+        if (player == null) return;
+
+        eventMap.put(FISHING, player.fishHook != null);
+
+        Entity v = player.getVehicle();
+        eventMap.put(MINECART, v instanceof MinecartEntity);
+        eventMap.put(BOAT,     v instanceof BoatEntity);
+        eventMap.put(HORSE,    v instanceof HorseEntity);
+        eventMap.put(PIG,      v instanceof PigEntity);
+    }
+}
+```
+---
+Here, we are creating a new audio player for the built in Overlay Track feature, which uses the `useOverlay` option from the songpack config.
+```java
+ReactiveMusicAPI.audioManager().create(
+    "reactive:overlay",
+    ReactivePlayerOptions.create()
+    .namespace("reactive")
+    .group("overlay")
+    .loop(false)
+    .gain(1.0f)
+    .fade(0f)
+    .quietWhenGamePaused(false)
+    .linkToMinecraftVolumes(true)
+);
+````
