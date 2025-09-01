@@ -8,9 +8,9 @@ ___This reference document is a work in progress!___
 
 **Package:** `circuitlord.reactivemusic.api`
 
-A static, utility-style API for Reactive Music. It exposes global state (current song/entry, selection history), a freeze switch for core logic, and access to the audio subsystem manager.
+A static, utility-style API for Reactive Music. It exposes global state (current song/entry, selection history) and access to the audio subsystem manager.
 
-> This class is `final` with a private constructor — it’s not intended to be instantiated or extended.
+_This class is `final` with a private constructor — it’s not intended to be instantiated or extended._
 
 ---
 
