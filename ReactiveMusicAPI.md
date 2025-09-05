@@ -6,7 +6,13 @@ ___This reference document is a work in progress!___
 
 # __ReactiveMusicAPI__
 
-**Package:** `circuitlord.reactivemusic.api`
+**Packages:**
+
+* `circuitlord.reactivemusic.api`
+* `circuitlord.reactivemusic.api.audio`
+* `circuitlord.reactivemusic.api.eventsys`
+* `circuitlord.reactivemusic.api.songpack`
+
 
 A static, utility-style API for Reactive Music. It exposes global state (current song/entry, selection history), a freeze switch for core logic, and access to the audio subsystem manager.
 
@@ -17,6 +23,8 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 # __Key accessible type views__
 
 * ## `SongpackZip`
+
+  __Package:__ `circuitlord.reactivemusic.api.songpack`
 
   * `Path getPath()`
   * `String getErrorString()` - for custom parsing and logging.
@@ -29,6 +37,8 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 
 * ## `SongpackEvent`
 
+  __Package:__ `circuitlord.reactivemusic.api.songpack`
+
   * `SongpackEvent get(String id)`
   * `SongpackEvent register(String id)`
   * `SongpackEvent[] values()`
@@ -37,18 +47,45 @@ A static, utility-style API for Reactive Music. It exposes global state (current
     Returns the songpack event map for the client. This is already passed in `gameTick()` of the final plugin class loaded by the service loader, so you shouldn't need this unless you're doing something that cannot be handled there.
 <!--  -->
 
+* ## `EventRecord`
 
+  __Package:__ `circuitlord.reactivemusic.api.eventsys`
+
+  * `String getEventId()`
+  * `PluginIdentifier getPluginId()`
+<!--  -->
+
+* ## `PluginIdentifier`
+
+  __Package:__ `circuitlord.reactivemusic.api.eventsys`
+
+  * `String getNamespace()`
+  * `String getPath()`
+  * `String getId()` - Returns `namespace:path`
+  * `void setTitle()` - For planned feature - plugin info.
 
 * ## `RuntimeEntry`
 
+  __Package:__ `circuitlord.reactivemusic.api.songpack`
+
+  * `String getSongpack()`
+  * `String getEventString()`
+  * `String getErrorString()`
   * `List<String> getSongs()` - returns the list of the entry's songs.
   * `boolean fallbackAllowed()` - returns the value of `fallbackAllowed` for the entry.
-  * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.  
+  * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.
+  * `boolean shouldStopMusicOnValid()`
+  * `boolean shouldStopMusicOnInvalid()`
+  * `boolean shouldStartMusicOnValid()`
+  * `float getForceChance`
+  * `List<RMEntryCondition> getConditions()`
 <!--  -->
 
 
 
 * ## `ReactivePlayer`
+
+  __Package:__ `circuitlord.reactivemusic.api.audio`
 
   * ### Playback Controls
     * `void play()` - make sure to set the source before calling.
@@ -107,6 +144,9 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 
 
 * ## `ReactivePlayerManager`
+
+  __Package:__ `circuitlord.reactivemusic.api.audio`
+  
   > ⚠️ Unless you are doing something very complicated, you should not need to instance a *new* manager. Use the following controls from the main player manager.
   * `ReactivePlayer create(String id, ReactivePlayerOptions opts)`
   * `ReactivePlayer get(String id)`
@@ -124,6 +164,9 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 
   
 * ## `ReactivePlayerOptions`
+
+  __Package:__ `circuitlord.reactivemusic.api.audio`
+
   * `ReactivePlayerOptions namespace(String ns)`
   * `ReactivePlayerOptions group(String g)`
   * `ReactivePlayerOptions loop(boolean v)`
@@ -167,18 +210,19 @@ Access configuration settings for the mod, which are set by the player via the U
 ## `.EventSys`
 Access values set by the core logic of the __Event System__.
 ### Methods
+* None yet - this interface will mainly be convenience functions for developers working with the event system in a more complex manner.
+
+## `.Songpack`
+Access data of imported songpacks, and access values set by the built-in music switching logic. 
+### Methods
+* `static SongpackZip getCurrent()`
+* `static List<SongpackZip> getAvailable()`
 * `static RuntimeEntry currentEntry()`
 * `static String currentSong()`
 * `static List<String> recentSongs()`
 * `static List<RuntimeEntry> validEntries()`
 * `static List<RuntimeEntry> loadedEntries()`
 * `static List<RuntimeEntry> previousValidEntries()`
-
-## `.Songpack`
-Access data of imported songpacks.
-### Methods
-* `static SongpackZip getCurrent()`
-* `static List<SongpackZip> getAvailable()`
 
 
 <br>
@@ -209,6 +253,8 @@ This is the built-in actions plugin. In `init()`, we register new events that ca
 package circuitlord.reactivemusic.plugins;
 
 import circuitlord.reactivemusic.api.*;
+import circuitlord.reactivemusic.api.eventsys.EventRecord;
+import circuitlord.reactivemusic.api.eventsys.songpack.SongpackEvent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.PigEntity;
@@ -219,27 +265,28 @@ import net.minecraft.world.World;
 
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public final class ActionsPlugin implements SongpackEventPlugin {
-    @Override public String getId() { return "Actions (Built-In)"; }
-    Logger LOGGER = LoggerFactory.getLogger(getId());
-
-    private static SongpackEvent FISHING, MINECART, BOAT, HORSE, PIG;
-
-    @Override public void init() {
-        LOGGER.info("Initializing " + getId() + " songpack event plugin");
-
-        FISHING = SongpackEvent.register("FISHING");
-        MINECART = SongpackEvent.register("MINECART");
-        BOAT = SongpackEvent.register("BOAT");
-        HORSE = SongpackEvent.register("HORSE");
-        PIG = SongpackEvent.register("PIG");
+public final class ActionsPlugin extends ReactiveMusicPlugin {
+    
+    public ActionsPlugin() {
+        super("reactivemusic", "actions");
     }
 
+    private static EventRecord FISHING, MINECART, BOAT, HORSE, PIG;
+
     @Override
-    public void gameTick(PlayerEntity player, World world, Map<SongpackEvent, Boolean> eventMap) {
+    public void init() {
+        registerSongpackEvents("FISHING","MINECART","BOAT","HORSE","PIG");
+        
+        FISHING = SongpackEvent.get("FISHING");
+        MINECART = SongpackEvent.get("MINECART");
+        BOAT = SongpackEvent.get("BOAT");
+        HORSE = SongpackEvent.get("HORSEING");
+        PIG = SongpackEvent.get("PIG");
+    }
+    
+
+    @Override
+    public void gameTick(PlayerEntity player, World world, Map<EventRecord, Boolean> eventMap) {
         if (player == null) return;
 
         eventMap.put(FISHING, player.fishHook != null);

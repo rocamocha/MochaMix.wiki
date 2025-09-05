@@ -10,14 +10,14 @@ This class is the main entrypoint for Reactive Music developers. You'll find man
 # [[ReactiveMusicUtils]]
 This class contains various methods, mostly convenience methods that improve developer experience. It is currently very monolithic, with plans to refactor into separate modules later on - or potentially an optional library that plugins can require as a dependency to keep Reactive Music's codebase more lightweight.
 
-# [[SongpackEventPlugin]]
+# [[ReactiveMusicPlugin]]
 This is the interface surface for the final class of a plugin, which should be configured to be imported by the service loader. It includes various `default` method calls meant to be overriden that are called at various points throughout Reactive Music's main flow.
 
 ## ⚠️ _Setting up your plugin for import!_
 ---
-_For Reactive Music to recognize your plugin, you must declare it in the `resources` folder of your project. Create the directory `resources/META-INF` and create the file `circuitlord.reactivemusic.api.SongpackEventPlugin`<br>
+_For Reactive Music to recognize your plugin, you must declare it in the `resources` folder of your project. Create the directory `resources/META-INF` and create the file `circuitlord.reactivemusic.api.ReactiveMusicPlugin`<br>
 <br>
-Declare the package of your final plugin class implementing `SongpackEventPlugin` like so:_
+Declare the package of your final plugin class extending `ReactiveMusicPlugin` like so:_
 ```
 yourname.yourmod.someplace.YourPluginClass
 ```
