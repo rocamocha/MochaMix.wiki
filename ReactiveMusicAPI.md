@@ -14,9 +14,9 @@ ___This reference document is a work in progress!___
 * `circuitlord.reactivemusic.api.songpack`
 
 
-A static, utility-style API for Reactive Music. It exposes global state (current song/entry, selection history), a freeze switch for core logic, and access to the audio subsystem manager.
+A static, utility-style API for Reactive Music. It exposes global state (current song/entry, selection history) and access to the audio subsystem manager.
 
-> This class is `final` with a private constructor — it’s not intended to be instantiated or extended.
+_This class is `final` with a private constructor — it’s not intended to be instantiated or extended._
 
 ---
 
@@ -79,6 +79,8 @@ A static, utility-style API for Reactive Music. It exposes global state (current
   * `boolean shouldStartMusicOnValid()`
   * `float getForceChance`
   * `List<RMEntryCondition> getConditions()`
+  * `boolean fallbackAllowed()` - returns the value of `allowFallback` for the entry.
+  * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.  
 <!--  -->
 
 
@@ -146,7 +148,7 @@ A static, utility-style API for Reactive Music. It exposes global state (current
 * ## `ReactivePlayerManager`
 
   __Package:__ `circuitlord.reactivemusic.api.audio`
-  
+
   > ⚠️ Unless you are doing something very complicated, you should not need to instance a *new* manager. Use the following controls from the main player manager.
   * `ReactivePlayer create(String id, ReactivePlayerOptions opts)`
   * `ReactivePlayer get(String id)`
