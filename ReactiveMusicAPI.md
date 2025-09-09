@@ -83,6 +83,26 @@ _This class is `final` with a private constructor — it’s not intended to be 
   * `boolean shouldOverlay()` - returns the value of `useOverlay` for the entry.  
 <!--  -->
 
+* ## `GainSupplier`
+
+  __Package:__ `circuitlord.reactivemusic.api.audio`
+
+  * ### Setters  
+    * `void setGainPercent(float p)`
+    * `void setFadePercent(float p)`
+    * `void setFadeTarget(float p)`
+    * `void setFadeDuration(float tickDuration)`
+
+  * ### Getters
+    * `float getGainPercent()`
+    * `float getFadePercent()`
+    * `float getFadeTarget()`
+    * `float getFadeStart()` - returns the `float p` of the last `setFadeTarget(float p)` call.
+    * `int getFadeDuration()`
+  ---
+  * `void clearFadeStart()`
+  * `float supplyComputedPercent` - used internally in the player implementation.
+<!--  -->
 
 
 * ## `ReactivePlayer`
@@ -104,15 +124,13 @@ _This class is `final` with a private constructor — it’s not intended to be 
       Advanced custom source - only use if you know what you are doing.
 
   * ### Gain Controls
+    * `ConcurrentHashMap<String, GainSupplier> getGainSuppliers()` - use `.put()` or `.computeIfAbsent()` to add a gain supplier.
+    * `void requestGainRecompute()`
     * `void fade(float target, int tickDuration)`<br>
-      Sets the fade target and duration values. Fading is handled by the Player Manager each tick.
+      Sets the fade target and duration values for the primary gain supplier (created by Reactive Music). Fading is handled by the Player Manager each tick.
     ---
     * `void setMute(boolean v)`
     ---
-    > ⚠️ The following gain controls will probably be deprecated in favor of a more general structure of gain stage suppliers so that you won't have to share these values with other developers / core logic. If you use them, be prepared for it to break in a future update.
-    * `void setGainPercent(float p)`
-    * `void setDuckPercent(float p)`
-    * `void setFadePercent(float p)`
 
   * ### Player Groups
     * `void setGroup(String group)`
@@ -122,23 +140,16 @@ _This class is `final` with a private constructor — it’s not intended to be 
     * `boolean isPlaying()`
     * `boolean isIdle()` - also checks if the player is queued to play.
     ---
-    * `boolean isFadingOut()`<br>
-      Returns `true` when the fade target is 0 and the gain stage used internally for fading is `> 0`.
-    ---
     * `boolean stopOnFadeOut()`<br>
       Returns whether the manager will call `.stop()` once the fade percent has reached the target of `0`.
     --- 
     * `boolean resetOnFadeOut()`<br>
       Returns whether the manager will call `.reset()` once the fade percent has reached the target of `0`. 
     ---
-    * `int getFadeDuration()`<br>
-      Returns the duration of the fade to target in ticks.
-    ---
     * `float getRealGainDb()`
 
   * ### Value Setters
     > ⚠️ The following controls are also used internally on the built-in players, and will affect the flow of the core logic if called from there. Please try to use them *only* on players *you* create.
-    * `isFadingOut(boolean v)`
     * `stopOnFadeOut(boolean v)`
     * `resetOnFadeOut(boolean v)`
 <!--  -->
