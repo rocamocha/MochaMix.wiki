@@ -5,13 +5,10 @@ import circuitlord.reactivemusic.api;
 ```
 
 # [[ReactiveMusicAPI]]
-This class is the main entrypoint for Reactive Music developers. You'll find many useful methods and object references that you can implement to unlock the full potential of your mod or plugin!
-
-# [[ReactiveMusicUtils]]
-This class contains various methods, mostly convenience methods that improve developer experience. It is currently very monolithic, with plans to refactor into separate modules later on - or potentially an optional library that plugins can require as a dependency to keep Reactive Music's codebase more lightweight.
+This class is the main entrypoint for Reactive Music developers. You'll find many useful methods and object references that you can implement to unlock the full immersive audio potential of your mod or plugin!
 
 # [[ReactiveMusicPlugin]]
-This is the interface surface for the final class of a plugin, which should be configured to be imported by the service loader. It includes various `default` method calls meant to be overriden that are called at various points throughout Reactive Music's main flow.
+This is the service provider interface surface for the final class of a plugin, which should be configured to be imported by the service loader. It includes various `default` method calls meant to be overriden that are called at various points throughout Reactive Music's main flow.
 
 ## ⚠️ _Setting up your plugin for import!_
 ---
@@ -21,4 +18,12 @@ Declare the package of your final plugin class extending `ReactiveMusicPlugin` l
 ```
 yourname.yourmod.someplace.YourPluginClass
 ```
+# Now introducing the [[MochaMixAPI]]!
+Reactive Music also includes a [stable API](For-Developers-&-Maintainers) to compile against that exposes views of various Minecraft objects and fields. For clearer separation on what is hooked into Minecraft, and what is hooked into Reactive Music systems - this API is included in a different package.
+
+```java
+import rocamocha.mochamix.api;
+```
+
+
 

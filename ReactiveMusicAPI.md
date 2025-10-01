@@ -1,9 +1,3 @@
-___This reference document is a work in progress!___
-
-<br>
-<br>
-<br>
-
 # __ReactiveMusicAPI__
 
 **Packages:**
